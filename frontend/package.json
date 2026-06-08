@@ -1,0 +1,9 @@
+{
+  "name": "blog-platform-frontend",
+  "version": "1.0.0",
+  "description": "Blog Platform Frontend",
+  "scripts": {
+    "start": "npx serve public -p 3000",
+    "dev": "npx live-server public --port=3000"
+  }
+}

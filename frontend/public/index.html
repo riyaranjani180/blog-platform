@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blogify — Share Your Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo" onclick="showPage('home')">
+      <span class="logo-icon">✦</span> Blogify
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('explore')">Explore</a>
+      <span class="auth-links" id="authLinks">
+        <a href="#" class="btn-ghost" onclick="showPage('login')">Login</a>
+        <a href="#" class="btn-primary" onclick="showPage('register')">Join Free</a>
+      </span>
+      <span class="user-links hidden" id="userLinks">
+        <a href="#" onclick="showPage('new-post')">✦ Write</a>
+        <a href="#" onclick="showPage('my-posts')">My Posts</a>
+        <a href="#" class="btn-ghost" onclick="logout()">Logout</a>
+      </span>
+    </div>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     TOAST NOTIFICATION
+═══════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: HOME
+═══════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <p class="hero-label">✦ A space for ideas</p>
+      <h1 class="hero-title">Where great<br/><em>stories live.</em></h1>
+      <p class="hero-sub">Write. Share. Connect. A blogging platform built for thoughtful creators.</p>
+      <div class="hero-actions">
+        <button class="btn-primary large" onclick="showPage('register')">Start Writing</button>
+        <button class="btn-ghost large" onclick="showPage('explore')">Read Stories</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-tag">Featured</div>
+        <div class="hero-card-title">The Art of Thoughtful Writing</div>
+        <div class="hero-card-meta">by Jane Smith · 5 min read</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured-section">
+    <div class="section-header">
+      <h2>Latest Stories</h2>
+      <a href="#" onclick="showPage('explore')" class="see-all">See all →</a>
+    </div>
+    <div class="posts-grid" id="homePosts">
+      <div class="loading-spinner">Loading stories...</div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: EXPLORE
+═══════════════════════════════════════════════════ -->
+<div id="page-explore" class="page">
+  <div class="page-container">
+    <div class="page-header">
+      <h1>Explore Stories</h1>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search posts..." onkeyup="handleSearch(event)" />
+        <span class="search-icon">⌕</span>
+      </div>
+    </div>
+    <div class="posts-grid" id="explorePosts">
+      <div class="loading-spinner">Loading...</div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: SINGLE POST
+═══════════════════════════════════════════════════ -->
+<div id="page-post" class="page">
+  <div class="post-page-container">
+    <div class="post-full" id="postContent"></div>
+    <div class="comments-section" id="commentsSection"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: NEW / EDIT POST
+═══════════════════════════════════════════════════ -->
+<div id="page-new-post" class="page">
+  <div class="editor-container">
+    <div class="editor-header">
+      <h2 id="editorTitle">New Story</h2>
+    </div>
+    <form id="postForm" onsubmit="submitPost(event)">
+      <input type="hidden" id="editPostId" />
+      <div class="form-group">
+        <input class="editor-title-input" type="text" id="postTitle" placeholder="Your story title..." required />
+      </div>
+      <div class="form-group">
+        <input type="text" id="postExcerpt" placeholder="Short description (optional)..." />
+      </div>
+      <div class="form-group">
+        <input type="text" id="postTags" placeholder="Tags (comma-separated): javascript, webdev, tutorial" />
+      </div>
+      <div class="form-group">
+        <textarea class="editor-body" id="postContent" placeholder="Tell your story..." required></textarea>
+      </div>
+      <div class="editor-toolbar">
+        <select id="postStatus">
+          <option value="published">Publish</option>
+          <option value="draft">Save as Draft</option>
+        </select>
+        <button type="submit" class="btn-primary">Publish Story ✦</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: MY POSTS
+═══════════════════════════════════════════════════ -->
+<div id="page-my-posts" class="page">
+  <div class="page-container">
+    <div class="page-header">
+      <h1>My Stories</h1>
+      <button class="btn-primary" onclick="showPage('new-post')">+ New Story</button>
+    </div>
+    <div class="my-posts-list" id="myPostsList">
+      <div class="loading-spinner">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="logo-icon">✦</span>
+        <h2>Welcome back</h2>
+        <p>Sign in to continue your story</p>
+      </div>
+      <form onsubmit="login(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+      </form>
+      <div class="auth-footer">
+        Don't have an account? <a href="#" onclick="showPage('register')">Join Blogify</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE: REGISTER
+═══════════════════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="logo-icon">✦</span>
+        <h2>Join Blogify</h2>
+        <p>Start sharing your stories today</p>
+      </div>
+      <form onsubmit="register(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your Name" required />
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="yourusername" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min. 6 characters" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Create Account</button>
+      </form>
+      <div class="auth-footer">
+        Already have an account? <a href="#" onclick="showPage('login')">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="logo">✦ Blogify</span>
+    <span>A platform for thoughtful creators</span>
+    <span>Built with Node.js + PostgreSQL</span>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
